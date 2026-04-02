@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xiaoyu - AI 工具聚合</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">🐾</div>
+          <span class="logo-text">xiaoyu</span>
+        </div>
+        <button class="btn-icon sidebar-toggle" id="sidebarToggle" title="收起侧边栏">☰</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-title">🤖 AI 模型</div>
+        <div class="model-list" id="modelList">
+          <button class="model-item active" data-model="doubao">
+            <span class="model-icon">🌟</span>
+            <span class="model-name">豆包</span>
+            <span class="model-provider">火山引擎</span>
+          </button>
+          <button class="model-item" data-model="openai">
+            <span class="model-icon">🔵</span>
+            <span class="model-name">GPT-4o</span>
+            <span class="model-provider">OpenAI</span>
+          </button>
+          <button class="model-item" data-model="claude">
+            <span class="model-icon">🟠</span>
+            <span class="model-name">Claude 3.5</span>
+            <span class="model-provider">Anthropic</span>
+          </button>
+          <button class="model-item" data-model="gemini">
+            <span class="model-icon">💎</span>
+            <span class="model-name">Gemini 2.0</span>
+            <span class="model-provider">Google</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-settings" id="settingsBtn">⚙️ 设置</button>
+      </div>
+    </aside>
+
+    <!-- 主聊天区 -->
+    <main class="main-chat">
+      <!-- 顶部栏 -->
+      <header class="chat-header">
+        <div class="current-model" id="currentModel">
+          <span class="model-badge" id="modelBadge">🌟</span>
+          <div class="model-info">
+            <span class="model-title" id="modelTitle">豆包</span>
+            <span class="model-subtitle" id="modelSubtitle">火山引擎 · 在线</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-icon" id="clearBtn" title="清空对话">🗑️</button>
+        </div>
+      </header>
+
+      <!-- 欢迎界面 -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+          <div class="welcome-logo">🐾</div>
+          <h1>你好，我是 <strong>xiaoyu</strong></h1>
+          <p>一个聚合了多个顶级 AI 模型的智能助手</p>
+          <div class="feature-grid">
+            <div class="feature-card" data-model="doubao">
+              <span>🌟</span>
+              <div>
+                <strong>豆包</strong>
+                <p>字节跳动大模型，免费额度充足</p>
+              </div>
+            </div>
+            <div class="feature-card" data-model="openai">
+              <span>🔵</span>
+              <div>
+                <strong>GPT-4o</strong>
+                <p>最强通用模型，涵盖全领域知识</p>
+              </div>
+            </div>
+            <div class="feature-card" data-model="claude">
+              <span>🟠</span>
+              <div>
+                <strong>Claude 3.5</strong>
+                <p>擅长编程与深度分析，回答精准</p>
+              </div>
+            </div>
+            <div class="feature-card" data-model="gemini">
+              <span>💎</span>
+              <div>
+                <strong>Gemini 2.0</strong>
+                <p>Google 最强模型，多模态强大</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 聊天消息区 -->
+      <div class="chat-messages" id="chatMessages" style="display:none;"></div>
+
+      <!-- 输入区 -->
+      <div class="input-area" id="inputArea">
+        <div class="input-wrapper">
+          <textarea
+            id="userInput"
+            placeholder="输入消息，Shift+Enter 换行，Enter 发送..."
+            rows="1"
+          ></textarea>
+          <button class="btn-send" id="sendBtn" title="发送 (Enter)">➤</button>
+        </div>
+        <div class="input-footer">
+          <span class="char-count" id="charCount">0 字符</span>
+          <span class="input-hint">按 Enter 发送</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ API 设置</h2>
+        <button class="btn-icon" id="closeSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-note">配置你的 AI API Key，消息仅在本地处理，不会上传到任何第三方服务器。</p>
+
+        <div class="api-config" id="apiConfig">
+          <div class="api-item" data-api="doubao">
+            <div class="api-header">
+              <span>🌟</span>
+              <strong>豆包</strong>
+              <span class="api-status" id="status-doubao">未配置</span>
+            </div>
+            <div class="api-fields">
+              <label>API Key</label>
+              <input type="password" id="key-doubao" placeholder="输入你的豆包 API Key">
+              <label>Base URL（可选）</label>
+              <input type="text" id="url-doubao" placeholder="https://ark.cn-beijing.volces.com/api/v3">
+              <a href="https://console.volcengine.com/ark" target="_blank" class="api-link">获取豆包 API Key →</a>
+            </div>
+          </div>
+
+          <div class="api-item" data-api="openai">
+            <div class="api-header">
+              <span>🔵</span>
+              <strong>OpenAI</strong>
+              <span class="api-status" id="status-openai">未配置</span>
+            </div>
+            <div class="api-fields">
+              <label>API Key</label>
+              <input type="password" id="key-openai" placeholder="sk-...">
+              <label>Base URL（可选）</label>
+              <input type="text" id="url-openai" placeholder="https://api.openai.com/v1">
+              <a href="https://platform.openai.com/api-keys" target="_blank" class="api-link">获取 OpenAI API Key →</a>
+            </div>
+          </div>
+
+          <div class="api-item" data-api="claude">
+            <div class="api-header">
+              <span>🟠</span>
+              <strong>Claude</strong>
+              <span class="api-status" id="status-claude">未配置</span>
+            </div>
+            <div class="api-fields">
+              <label>API Key</label>
+              <input type="password" id="key-claude" placeholder="sk-ant-...">
+              <label>Base URL（可选）</label>
+              <input type="text" id="url-claude" placeholder="https://api.anthropic.com">
+              <a href="https://console.anthropic.com/settings/keys" target="_blank" class="api-link">获取 Claude API Key →</a>
+            </div>
+          </div>
+
+          <div class="api-item" data-api="gemini">
+            <div class="api-header">
+              <span>💎</span>
+              <strong>Gemini</strong>
+              <span class="api-status" id="status-gemini">未配置</span>
+            </div>
+            <div class="api-fields">
+              <label>API Key</label>
+              <input type="password" id="key-gemini" placeholder="输入你的 Gemini API Key">
+              <label>Base URL（可选）</label>
+              <input type="text" id="url-gemini" placeholder="https://generativelanguage.googleapis.com/v1beta">
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" class="api-link">获取 Gemini API Key →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="clearAllKeys">清空所有 Key</button>
+        <button class="btn-primary" id="saveSettings">💾 保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
